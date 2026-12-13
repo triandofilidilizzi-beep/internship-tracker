@@ -8,6 +8,7 @@ const srcDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'src')
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: './',
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': srcDir } },
 })

@@ -1,16 +1,34 @@
-# React + Vite
+# Трекер откликов на стажировки
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Трекер помогает следить за статусами откликов, дедлайнами, вопросами с собеседований и контактами рекрутеров.
 
-Currently, two official plugins are available:
+## Локальный запуск
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Нужен Node.js 24 и npm.
 
-## React Compiler
+```sh
+npm ci
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Откройте [localhost:5173](http://localhost:5173/) и войдите с вымышленным email, например `demo@example.com`. Пароль не нужен.
 
-## Expanding the Oxlint configuration
+## Проверки
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```sh
+npm test
+npm run lint
+npm run build
+npx playwright install chromium --only-shell
+npm run test:smoke
+```
+
+Playwright запускает предпросмотр сборки. Для проверки опубликованной версии передайте её полный HTTPS-адрес с завершающим `/` в `SMOKE_BASE_URL`.
+
+## Хранение и выпуск
+
+Отклики и сессия хранятся в браузере. Первый демо-профиль получает существующие локальные отклики. Данные привязаны к адресу сайта и браузеру. Демо-вход не проверяет владение email и рассчитан на тестовые записи.
+
+В GitHub откройте **Settings → Pages** и выберите **GitHub Actions** в поле **Source**. Workflow проверяет и собирает проект, публикует прошедшую проверки сборку из `main` и выполняет браузерные тесты по адресу выпуска. Секреты и переменные окружения для приложения не требуются.
+
+[Архитектура](ARCHITECTURE.md) · [Дизайн](DESIGN.md) · [Статус ИДЗ2](STATUS.md)
