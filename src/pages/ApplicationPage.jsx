@@ -1,3 +1,4 @@
+import { safeVacancyUrl } from '../lib/vacancy-url'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useApplications } from '../context/ApplicationsContext'
@@ -34,6 +35,8 @@ export default function ApplicationPage() {
   if (!app) {
     return <p>Отклик не найден. <Link to="/" className={linkClass}>К списку</Link></p>
   }
+
+  const vacancyUrl = safeVacancyUrl(app.url)
 
   function onDelete() {
     remove(app.id)
@@ -115,8 +118,8 @@ export default function ApplicationPage() {
       <Card tone="soft" className="grid gap-1 text-tertiary">
         <p className="m-0">Дата отклика: {app.appliedAt}</p>
         {app.deadline && <p className="m-0">Дедлайн: {app.deadline}</p>}
-        {app.url && (
-          <p className="m-0"><a href={app.url} target="_blank" rel="noreferrer" className={linkClass}>Ссылка на вакансию</a></p>
+        {vacancyUrl && (
+          <p className="m-0"><a href={vacancyUrl} target="_blank" rel="noreferrer" className={linkClass}>Ссылка на вакансию</a></p>
         )}
       </Card>
 

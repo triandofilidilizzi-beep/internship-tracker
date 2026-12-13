@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useApplications } from '../context/ApplicationsContext'
+import { safeVacancyUrl } from '../lib/vacancy-url'
 import { OUTCOMES, STATUSES } from '../constants'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -47,6 +48,10 @@ export default function FormPage() {
     e.preventDefault()
     if (!form.company.trim() || !form.position.trim() || !form.appliedAt) {
       setError('Заполните компанию, должность и дату отклика.')
+      return
+    }
+    if (form.url && !safeVacancyUrl(form.url)) {
+      setError('Введите ссылку, которая начинается с http:// или https://.')
       return
     }
     const data = {
