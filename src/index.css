@@ -1,0 +1,55 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* Токены из DESIGN.md. Единственный источник цветов: 5 цветов палитры и их смеси. */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-background: #f9f6ec; /* 20% Transparent Yellow #F5EFC6 + 80% светлого нейтрального #FAF8F5 */
+  --color-foreground: #231815; /* Java Brown */
+  --color-card: #f9f6ec;
+  --color-card-foreground: #231815;
+  --color-primary: #4d0e12; /* Sceptre Red */
+  --color-primary-foreground: #f9f6ec;
+  --color-secondary: #a5bcd6; /* Cerulean Blue */
+  --color-secondary-foreground: #231815;
+  --color-tertiary: #4a2e27; /* Potting Soil */
+  --color-tertiary-foreground: #f9f6ec;
+  --color-soft: #d8e0e9; /* 40% голубого + 60% светлого нейтрального */
+  --color-border: #4a2e27;
+  --color-ring: #231815;
+
+  --font-sans: 'Montserrat', system-ui, sans-serif;
+  --font-script: 'Caveat', cursive;
+
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+}
+
+@layer base {
+  html {
+    background: var(--color-background);
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-foreground);
+    background: var(--color-background);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--color-primary);
+  }
+}
