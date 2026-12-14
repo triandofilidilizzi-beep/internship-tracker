@@ -36,3 +36,6 @@ test-results/
 
 # Local handoff notes
 NEXT-SESSION.md
+
+# Local recovery archives
+/backups/
