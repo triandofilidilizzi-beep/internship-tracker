@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
 import * as storage from '../src/storage/index.js'
-import { getSessionUser, login, loginDemo, logout, recoverPrevious, register } from '../src/storage/auth.js'
+import { getSessionUser, login, logout, recoverPrevious, register } from '../src/storage/auth.js'
+import { previousDataAvailability } from '../src/storage/session.js'
 import { getProfile, saveProfile } from '../src/storage/profile.js'
 import { statusPatch } from '../src/constants.js'
 import { computeStats, groupDeadlines } from '../src/lib/overview.js'
@@ -70,7 +71,6 @@ test('аккаунт с тем же email не получает отклики �
 test('сохраняет исходных владельцев при явном открытии откликов ИДЗ1', () => {
   const local = storage.create({ company: 'ИДЗ1' }, 'local')
   const former = storage.create({ company: 'Чужой отклик' }, 'demo:earlier@example.com')
-  assert.equal(loginDemo().user.id, 'user-demo')
   assert.equal(storage.get(local.id, 'user-demo'), null)
   const recovered = recoverPrevious({ fromIdz1: true })
   assert.equal(recovered.user.id, 'local')
@@ -105,7 +105,7 @@ test('восстанавливает оригинальную сессию и н
 
 test('не возвращает демо-отклики после удаления всех записей', () => {
   values.set(key, '[]')
-  assert.deepEqual(storage.list(loginDemo().user.id), [])
+  assert.deepEqual(storage.list('user-demo'), [])
 })
 
 test('запись откликов и регистрация не затирают повреждённое хранилище', async () => {
@@ -178,4 +178,24 @@ test('читает прежнюю сессию с одноуровневым д�
   const email = 'demo@example'
   values.set(oldSession, JSON.stringify({ email, userId: `demo:${email}` }))
   assert.equal(getSessionUser().email, email)
+})
+
+test('варианты восстановления видны только для существующих данных прежних владельцев', () => {
+  const available = previousDataAvailability
+  assert.deepEqual(available(), { idz1: false, previousDemo: false, originalDemo: false })
+  storage.create({ company: 'Действующий аккаунт' }, 'registered-user')
+  assert.deepEqual(available(), { idz1: false, previousDemo: false, originalDemo: false })
+  saveProfile('user-demo', { name: 'Текущая карточка демо' })
+  assert.deepEqual(available(), { idz1: false, previousDemo: false, originalDemo: true })
+  saveProfile('demo:previous@example.com', { name: 'Сохранившаяся карточка' })
+  assert.deepEqual(available(), { idz1: false, previousDemo: true, originalDemo: true })
+  storage.create({ company: 'Старый отклик' }, 'local')
+  assert.deepEqual(available(), { idz1: true, previousDemo: true, originalDemo: true })
+})
+
+test('ранее сохранённый общий демо-профиль можно открыть, чистый браузер не получает быстрый вход', () => {
+  assert.equal(recoverPrevious({ fromOriginalDemo: true }).ok, false)
+  const record = storage.create({ company: 'Существующий демо-отклик' }, 'user-demo')
+  assert.equal(recoverPrevious({ fromOriginalDemo: true }).user.id, 'user-demo')
+  assert.deepEqual(storage.get(record.id, 'user-demo'), record)
 })

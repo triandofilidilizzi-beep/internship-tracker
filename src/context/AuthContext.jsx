@@ -25,7 +25,6 @@ export function AuthProvider({ children }) {
     () => ({
       user,
       signedOut,
-      loginDemo: () => run(auth.loginDemo),
       recoverPrevious: (data) => run(auth.recoverPrevious, data),
       login: (data) => run(auth.login, data),
       register: (data) => run(auth.register, data),

@@ -31,6 +31,11 @@ function readAll() {
   return { map: {}, raw, error: 'corrupt' }
 }
 
+export function hasProfilesFor(matchesOwner) {
+  const { map, error } = readAll()
+  return !error && Object.keys(map).some(matchesOwner)
+}
+
 export function hasStoredProfile(userId) {
   need(userId)
   const { map, error } = readAll()

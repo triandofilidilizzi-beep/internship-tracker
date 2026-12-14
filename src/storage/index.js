@@ -1,14 +1,14 @@
 // Единственный слой доступа к данным откликов. Позже localStorage можно заменить на API,
 // не меняя экраны. Все функции требуют userId (id вошедшего пользователя).
 // Пользователи и сессия лежат отдельно, в ./auth.js.
-import { seedApplications } from '../data/seed.js'
+import { DEMO_USER_ID, seedApplications } from '../data/seed.js'
 
 // Старые отклики ИДЗ1 остаются в отдельном локальном профиле.
 export const LOCAL_USER_ID = 'local'
 const KEY = 'internship-tracker:v1'
-function readAll() {
+function readAll(withSeed = true) {
   const raw = localStorage.getItem(KEY)
-  if (raw === null) return seedApplications
+  if (raw === null) return withSeed ? seedApplications : []
   const parsed = JSON.parse(raw)
   if (!Array.isArray(parsed) || parsed.some((item) => !item || typeof item.userId !== 'string' || typeof item.id !== 'string')) {
     throw new Error('Invalid applications storage')
@@ -35,6 +35,14 @@ export function list(userId) {
   return readAll().filter((a) => a.userId === userId)
 }
 
+export function hasApplicationsFor(matchesOwner) {
+  try {
+    return readAll(false).some(({ userId }) => matchesOwner(userId))
+  } catch {
+    return false
+  }
+}
+
 export function get(id, userId) {
   return list(userId).find((a) => a.id === id) ?? null
 }
@@ -55,7 +63,7 @@ export function create(data, userId) {
     createdAt: now,
     updatedAt: now,
   }
-  writeAll([...readAll(), item])
+  writeAll([...readAll(userId === DEMO_USER_ID), item])
   return item
 }
 

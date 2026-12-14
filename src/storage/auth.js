@@ -131,30 +131,16 @@ export async function login({ email, password }) {
   }
 }
 
-export function loginDemo() {
-  try {
-    return openSession(demoUser)
-  } catch {
-    return failure(ERRORS.storage)
-  }
-}
-
-export function recoverPrevious({ email, fromIdz1 = false }) {
-  const userId = fromIdz1 ? LOCAL_USER_ID : previousOwnerId(normalizeEmail(email))
-  const user = recoveredUser(userId)
+export function recoverPrevious({ email, fromIdz1 = false, fromOriginalDemo = false }) {
+  let userId = previousOwnerId(normalizeEmail(email))
+  if (fromIdz1) userId = LOCAL_USER_ID
+  if (fromOriginalDemo) userId = DEMO_USER_ID
+  const user = fromOriginalDemo ? demoUser : recoveredUser(userId)
   try {
     if (!user || !canRecover(userId)) return failure('В этом браузере нет данных указанного прежнего профиля.')
     return openSession(user)
   } catch {
     return failure(ERRORS.storage)
-  }
-}
-
-export function hasUnassignedApplications() {
-  try {
-    return canRecover(LOCAL_USER_ID)
-  } catch {
-    return false
   }
 }
 

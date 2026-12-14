@@ -1,5 +1,6 @@
-import { LOCAL_USER_ID, list } from './index.js'
-import { hasStoredProfile } from './profile.js'
+import { DEMO_USER_ID } from '../data/seed.js'
+import { LOCAL_USER_ID, hasApplicationsFor } from './index.js'
+import { hasProfilesFor, hasStoredProfile } from './profile.js'
 
 const PREVIOUS_SESSION_KEY = 'internship-tracker:demo-session:v1'
 const OWNER_PREFIX = 'demo:'
@@ -26,5 +27,14 @@ export function clearPreviousSession() {
 }
 
 export function canRecover(userId) {
-  return hasStoredProfile(userId) || list(userId).length > 0
+  return hasStoredProfile(userId) || hasApplicationsFor((ownerId) => ownerId === userId)
+}
+
+export function previousDataAvailability() {
+  const hasDataFor = (matchesOwner) => hasProfilesFor(matchesOwner) || hasApplicationsFor(matchesOwner)
+  return {
+    idz1: hasDataFor((id) => id === LOCAL_USER_ID),
+    originalDemo: hasDataFor((id) => id === DEMO_USER_ID),
+    previousDemo: hasDataFor((id) => Boolean(recoveredUser(id)?.email)),
+  }
 }

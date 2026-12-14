@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { MIN_PASSWORD_LENGTH, isValidEmail, normalizeEmail } from '../storage/auth'
-import { TextField, useSubmit } from '../components/AuthFields'
+import AuthScreen from '../components/AuthScreen'
+import { PasswordField, TextField, useSubmit } from '../components/AuthFields'
 import { Button } from '@/components/ui/button'
 
 export default function RegisterPage() {
@@ -28,9 +29,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <section className="grid gap-6">
-      <h1 className="text-4xl">Регистрация</h1>
-      <p className="m-0 text-tertiary">Это учебная имитация входа, не вводите реальные пароли.</p>
+    <AuthScreen title="Регистрация">
       <form onSubmit={onSubmit} noValidate className="grid gap-4">
         <TextField
           id="r-name"
@@ -49,28 +48,24 @@ export default function RegisterPage() {
           onChange={set('email')}
           disabled={pending}
         />
-        <TextField
+        <PasswordField
           id="r-password"
-          label="Пароль"
-          type="password"
           autoComplete="new-password"
           value={form.password}
           onChange={set('password')}
           disabled={pending}
         />
-        {error && <p role="alert" className="m-0 font-semibold text-primary">{error}</p>}
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={pending}>
-            {pending ? 'Создаём аккаунт…' : 'Создать аккаунт'}
-          </Button>
-          <span className="text-tertiary">
-            Уже есть аккаунт?{' '}
-            <Link to="/login" state={location.state} className="text-primary underline underline-offset-4">
-              Войти
-            </Link>
-          </span>
-        </div>
+        {error && <p role="alert" className="m-0 text-sm font-semibold text-primary">{error}</p>}
+        <Button type="submit" disabled={pending}>
+          {pending ? 'Создаём аккаунт…' : 'Создать аккаунт'}
+        </Button>
       </form>
-    </section>
+      <p className="m-0 text-sm text-tertiary">
+        Уже есть аккаунт?{' '}
+        <Link to="/login" state={location.state} className="rounded-sm font-semibold text-primary underline underline-offset-4">
+          Войти
+        </Link>
+      </p>
+    </AuthScreen>
   )
 }
