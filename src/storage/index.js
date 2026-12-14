@@ -1,59 +1,46 @@
-// Единственный слой доступа к данным. Позже localStorage можно заменить на API,
-// не меняя экраны. Все операции с откликами учитывают userId.
+// Единственный слой доступа к данным откликов. Позже localStorage можно заменить на API,
+// не меняя экраны. Все функции требуют userId (id вошедшего пользователя).
+// Пользователи и сессия лежат отдельно, в ./auth.js.
 import { seedApplications } from '../data/seed.js'
 
+// Старые отклики ИДЗ1 остаются в отдельном локальном профиле.
 export const LOCAL_USER_ID = 'local'
 const KEY = 'internship-tracker:v1'
-
 function readAll() {
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (raw === null) {
-      writeAll(seedApplications)
-      return [...seedApplications]
-    }
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
+  const raw = localStorage.getItem(KEY)
+  if (raw === null) return seedApplications
+  const parsed = JSON.parse(raw)
+  if (!Array.isArray(parsed) || parsed.some((item) => !item || typeof item.userId !== 'string' || typeof item.id !== 'string')) {
+    throw new Error('Invalid applications storage')
   }
+  return parsed
 }
 
 function writeAll(items) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(items))
-  } catch {
-    // хранилище недоступно (приватный режим, переполнение): работаем без сохранения
-  }
-}
-
-export function claimLocalApplications(userId) {
-  // При переносе ошибки должны дойти до формы входа. Повреждённые данные
-  // нельзя заменять пустым массивом.
-  const raw = localStorage.getItem(KEY)
-  const items = raw === null ? seedApplications : JSON.parse(raw)
-  if (!Array.isArray(items)) throw new Error('Invalid applications storage')
-  if (raw !== null && !items.some((item) => item.userId === LOCAL_USER_ID)) return
-
-  const migrated = items.map((item) =>
-    item.userId === LOCAL_USER_ID ? { ...item, userId } : item,
-  )
-  localStorage.setItem(KEY, JSON.stringify(migrated))
+  localStorage.setItem(KEY, JSON.stringify(items))
 }
 
 function newId() {
   return crypto.randomUUID()
 }
 
-export function list(userId = LOCAL_USER_ID) {
+// Забытый userId должен давать ошибку, а не молча попадать в чужие или «пустые» записи.
+function need(userId) {
+  if (!userId) throw new Error('storage: не передан userId')
+  return userId
+}
+
+export function list(userId) {
+  need(userId)
   return readAll().filter((a) => a.userId === userId)
 }
 
-export function get(id, userId = LOCAL_USER_ID) {
+export function get(id, userId) {
   return list(userId).find((a) => a.id === id) ?? null
 }
 
-export function create(data, userId = LOCAL_USER_ID) {
+export function create(data, userId) {
+  need(userId)
   const now = new Date().toISOString()
   const item = {
     outcome: '',
@@ -72,7 +59,8 @@ export function create(data, userId = LOCAL_USER_ID) {
   return item
 }
 
-export function update(id, patch, userId = LOCAL_USER_ID) {
+export function update(id, patch, userId) {
+  need(userId)
   let updated = null
   const items = readAll().map((a) => {
     if (a.id === id && a.userId === userId) {
@@ -81,12 +69,17 @@ export function update(id, patch, userId = LOCAL_USER_ID) {
     }
     return a
   })
-  writeAll(items)
+  if (updated) writeAll(items)
   return updated
 }
 
-export function remove(id, userId = LOCAL_USER_ID) {
-  writeAll(readAll().filter((a) => !(a.id === id && a.userId === userId)))
+export function remove(id, userId) {
+  need(userId)
+  const items = readAll()
+  const remaining = items.filter((a) => !(a.id === id && a.userId === userId))
+  if (remaining.length === items.length) return false
+  writeAll(remaining)
+  return true
 }
 
 export { newId }

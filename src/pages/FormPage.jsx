@@ -1,15 +1,14 @@
+import { safeVacancyUrl } from '../lib/vacancy-url'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useApplications } from '../context/ApplicationsContext'
-import { safeVacancyUrl } from '../lib/vacancy-url'
 import { OUTCOMES, STATUSES } from '../constants'
+import { todayLocal } from '../lib/dates'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
-
-const today = () => new Date().toISOString().slice(0, 10)
 
 function Field({ label, htmlFor, children }) {
   return (
@@ -31,7 +30,7 @@ export default function FormPage() {
     position: existing?.position ?? '',
     status: existing?.status ?? 'wishlist',
     outcome: existing?.outcome ?? '',
-    appliedAt: existing?.appliedAt ?? today(),
+    appliedAt: existing?.appliedAt ?? todayLocal(),
     url: existing?.url ?? '',
     deadline: existing?.deadline ?? '',
     notes: existing?.notes ?? '',
@@ -61,7 +60,7 @@ export default function FormPage() {
       outcome: form.status === 'result' ? form.outcome : '',
     }
     const saved = existing ? update(existing.id, data) : create(data)
-    navigate(`/${saved.id}`)
+    if (saved) navigate(`/${saved.id}`)
   }
 
   return (

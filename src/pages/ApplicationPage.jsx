@@ -2,7 +2,7 @@ import { safeVacancyUrl } from '../lib/vacancy-url'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useApplications } from '../context/ApplicationsContext'
-import { OUTCOMES, STATUSES, statusLabel, statusVariant } from '../constants'
+import { OUTCOMES, STATUSES, statusLabel, statusPatch, statusVariant } from '../constants'
 import { newId } from '../storage'
 import StatusIcon from '../components/StatusIcon'
 import { Diamond } from '../components/art/Shapes'
@@ -39,13 +39,12 @@ export default function ApplicationPage() {
   const vacancyUrl = safeVacancyUrl(app.url)
 
   function onDelete() {
-    remove(app.id)
-    navigate('/')
+    if (remove(app.id)) navigate('/')
   }
 
   function onStatusChange(e) {
     const status = e.target.value
-    update(app.id, { status, outcome: status === 'result' ? app.outcome : '' })
+    update(app.id, statusPatch(app, status))
   }
 
   return (
@@ -166,8 +165,7 @@ function Questions({ app, onChange }) {
   function add(e) {
     e.preventDefault()
     if (!text.trim()) return
-    onChange([...app.questions, { id: newId(), text: text.trim() }])
-    setText('')
+    if (onChange([...app.questions, { id: newId(), text: text.trim() }])) setText('')
   }
   return (
     <Card tone="soft">
@@ -195,8 +193,8 @@ function Contacts({ app, onChange }) {
   function add(e) {
     e.preventDefault()
     if (!draft.name.trim()) return
-    onChange([...app.contacts, { id: newId(), name: draft.name.trim(), role: draft.role.trim(), contact: draft.contact.trim() }])
-    setDraft(empty)
+    const contact = { id: newId(), name: draft.name.trim(), role: draft.role.trim(), contact: draft.contact.trim() }
+    if (onChange([...app.contacts, contact])) setDraft(empty)
   }
   return (
     <Card tone="soft">

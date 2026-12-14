@@ -1,31 +1,30 @@
-import { claimLocalApplications } from './index.js'
+import { LOCAL_USER_ID, list } from './index.js'
+import { hasStoredProfile } from './profile.js'
 
-const SESSION_KEY = 'internship-tracker:demo-session:v1'
-const profileId = (email) => `demo:${email}`
+const PREVIOUS_SESSION_KEY = 'internship-tracker:demo-session:v1'
+const OWNER_PREFIX = 'demo:'
 
-export function readSession() {
-  try {
-    const session = JSON.parse(localStorage.getItem(SESSION_KEY))
-    if (typeof session?.email === 'string' && session.email && session.userId === profileId(session.email)) {
-      return session
-    }
-  } catch {
-    // Если сессия недоступна, показываем форму входа.
-  }
-  return null
+export const previousOwnerId = (email) => `${OWNER_PREFIX}${email}`
+
+export function recoveredUser(userId) {
+  if (userId === LOCAL_USER_ID) return { id: userId, name: 'Отклики ИДЗ1', email: '' }
+  if (typeof userId !== 'string' || !userId.startsWith(OWNER_PREFIX)) return null
+  const email = userId.slice(OWNER_PREFIX.length)
+  // Прежняя форма type=email допускала адреса без точки в домене.
+  if (!/^[^\s@]+@[^\s@]+$/.test(email) || email !== email.toLowerCase()) return null
+  return { id: userId, name: 'Прежний демо-профиль', email }
 }
 
-export function signIn(email) {
-  const normalizedEmail = email.trim().toLowerCase()
-  const session = { email: normalizedEmail, userId: profileId(normalizedEmail) }
-
-  // Если запись сессии не удалась, тот же адрес сможет войти повторно:
-  // перенос уже записанных откликов не повторяется.
-  claimLocalApplications(session.userId)
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session))
-  return session
+export function readPreviousSession() {
+  const session = JSON.parse(localStorage.getItem(PREVIOUS_SESSION_KEY))
+  const user = recoveredUser(session?.userId)
+  return user?.email && user.email === session.email ? user : null
 }
 
-export function signOut() {
-  localStorage.removeItem(SESSION_KEY)
+export function clearPreviousSession() {
+  localStorage.removeItem(PREVIOUS_SESSION_KEY)
+}
+
+export function canRecover(userId) {
+  return hasStoredProfile(userId) || list(userId).length > 0
 }

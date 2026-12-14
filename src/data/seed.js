@@ -1,9 +1,12 @@
+// Демо-пользователь (вымышленный): id задан здесь, чтобы seed и storage/auth.js не расходились.
+export const DEMO_USER_ID = 'user-demo'
+
 const now = new Date().toISOString()
 
 export const seedApplications = [
   {
     id: 'demo-1',
-    userId: 'local',
+    userId: DEMO_USER_ID,
     company: 'Яндекс',
     position: 'Стажёр-разработчик',
     status: 'interview',
@@ -22,7 +25,7 @@ export const seedApplications = [
   },
   {
     id: 'demo-2',
-    userId: 'local',
+    userId: DEMO_USER_ID,
     company: 'Тинькофф',
     position: 'Стажёр-аналитик',
     status: 'sent',
@@ -38,7 +41,7 @@ export const seedApplications = [
   },
   {
     id: 'demo-3',
-    userId: 'local',
+    userId: DEMO_USER_ID,
     company: 'СберТех',
     position: 'Стажёр frontend',
     status: 'wishlist',

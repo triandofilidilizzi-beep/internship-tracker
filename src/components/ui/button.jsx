@@ -12,6 +12,8 @@ const buttonVariants = cva(
           'border-primary bg-primary text-primary-foreground hover:border-foreground hover:bg-foreground',
         quiet:
           'border-tertiary bg-background text-foreground hover:border-foreground hover:bg-soft',
+        text:
+          'border-0 bg-transparent text-tertiary underline-offset-4 hover:underline focus-visible:underline',
       },
       size: {
         default: 'min-h-11 px-4 py-2',
